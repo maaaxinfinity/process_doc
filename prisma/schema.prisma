@@ -1,0 +1,74 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model Project {
+  id          String    @id @default(uuid())
+  name        String
+  description String?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+  files       File[]
+  reports     Report[]
+  processingTasks ProcessingTask[]
+}
+
+model File {
+  id          String   @id @default(uuid())
+  name        String
+  path        String
+  size        Int
+  mimeType    String
+  content     String?  // For text files we can store content directly
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  processed   Boolean  @default(false)
+  projectId   String
+  project     Project  @relation(fields: [projectId], references: [id], onDelete: Cascade)
+}
+
+model Report {
+  id          String   @id @default(uuid())
+  title       String
+  content     String   // Markdown content
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  projectId   String
+  project     Project  @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  sourceFiles String?  // Comma-separated list of file IDs that were used to generate this report
+}
+
+model Settings {
+  id             String  @id @default(uuid())
+  apiKey         String?
+  apiEndpoint    String?
+  modelName      String?
+  accessKey      String? // For site access
+  batchSize      Int     @default(10)
+  concurrency    Int     @default(1)
+  maxRetries     Int     @default(3)
+  systemPrompt   String?
+}
+
+model ProcessingTask {
+  id             String    @id @default(uuid())
+  projectId      String
+  status         String
+  progress       Int
+  processedFiles Int
+  totalFiles     Int
+  generatedReports Int
+  completed      Boolean   @default(false)
+  startTime      DateTime  @default(now())
+  endTime        DateTime?
+  error          String?
+  project        Project   @relation(fields: [projectId], references: [id], onDelete: Cascade)
+}
