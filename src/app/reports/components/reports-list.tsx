@@ -1,32 +1,39 @@
 "use client";
 
-import { useState, useEffect } from 'react';
-import Link from 'next/link';
-import { useRouter, useSearchParams } from 'next/navigation';
-import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
+import { Button } from "@/components/ui/button";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardFooter,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from '@/components/ui/select';
-import { marked } from 'marked';
+} from "@/components/ui/select";
 import {
-  FolderKanban,
-  FileText,
+  AlertCircle,
+  ArrowLeft,
   BarChart,
-  Eye,
-  Trash2,
+  Book,
   Calendar,
   ChevronRight,
-  ArrowLeft,
+  Eye,
   FileBarChart2,
-  AlertCircle,
-  Book,
-  Loader2
-} from 'lucide-react';
+  FileText,
+  FolderKanban,
+  Loader2,
+  Trash2,
+} from "lucide-react";
+import { marked } from "marked";
+import Link from "next/link";
+import { useRouter, useSearchParams } from "next/navigation";
+import { useEffect, useState } from "react";
 
 interface Project {
   id: string;
@@ -44,19 +51,21 @@ interface Report {
 export function ReportsList() {
   const router = useRouter();
   const searchParams = useSearchParams();
-  const initialProjectId = searchParams.get('projectId');
+  const initialProjectId = searchParams.get("projectId");
 
   const [projects, setProjects] = useState<Project[]>([]);
   const [reports, setReports] = useState<Report[]>([]);
-  const [selectedProject, setSelectedProject] = useState<string>(initialProjectId || '');
+  const [selectedProject, setSelectedProject] = useState<string>(
+    initialProjectId || "",
+  );
   const [loading, setLoading] = useState(true);
   const [selectedReport, setSelectedReport] = useState<Report | null>(null);
-  const [selectedProjectName, setSelectedProjectName] = useState<string>('');
+  const [selectedProjectName, setSelectedProjectName] = useState<string>("");
 
   useEffect(() => {
     async function fetchProjects() {
       try {
-        const response = await fetch('/api/projects');
+        const response = await fetch("/api/projects");
         const data = await response.json();
         setProjects(data);
 
@@ -71,7 +80,7 @@ export function ReportsList() {
           }
         }
       } catch (err) {
-        console.error('获取项目出错:', err);
+        console.error("获取项目出错:", err);
       }
     }
 
@@ -89,11 +98,13 @@ export function ReportsList() {
       setLoading(true);
 
       try {
-        const response = await fetch(`/api/projects/${selectedProject}/reports`);
+        const response = await fetch(
+          `/api/projects/${selectedProject}/reports`,
+        );
         const data = await response.json();
         setReports(data);
       } catch (err) {
-        console.error('获取报告出错:', err);
+        console.error("获取报告出错:", err);
       } finally {
         setLoading(false);
       }
@@ -107,7 +118,7 @@ export function ReportsList() {
     setSelectedReport(null);
 
     // 更新选中的项目名称
-    const project = projects.find(p => p.id === projectId);
+    const project = projects.find((p) => p.id === projectId);
     if (project) {
       setSelectedProjectName(project.name);
     }
@@ -119,43 +130,43 @@ export function ReportsList() {
   const handleViewReport = (report: Report) => {
     setSelectedReport(report);
     // 滚动到顶部
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
   const handleDeleteReport = async (reportId: string) => {
-    if (!confirm('您确定要删除此报告吗？')) {
+    if (!confirm("您确定要删除此报告吗？")) {
       return;
     }
 
     try {
       const response = await fetch(`/api/reports/${reportId}`, {
-        method: 'DELETE',
+        method: "DELETE",
       });
 
       if (!response.ok) {
-        throw new Error('删除报告失败');
+        throw new Error("删除报告失败");
       }
 
       // 从列表中移除已删除的报告
-      setReports(reports.filter(report => report.id !== reportId));
+      setReports(reports.filter((report) => report.id !== reportId));
 
       // 如果选中的报告被删除，取消选择
       if (selectedReport?.id === reportId) {
         setSelectedReport(null);
       }
     } catch (err) {
-      console.error('删除报告出错:', err);
-      alert('删除报告失败。请重试。');
+      console.error("删除报告出错:", err);
+      alert("删除报告失败。请重试。");
     }
   };
 
   const formatDate = (dateString: string) => {
-    return new Date(dateString).toLocaleDateString('zh-CN', {
-      year: 'numeric',
-      month: 'long',
-      day: 'numeric',
-      hour: '2-digit',
-      minute: '2-digit'
+    return new Date(dateString).toLocaleDateString("zh-CN", {
+      year: "numeric",
+      month: "long",
+      day: "numeric",
+      hour: "2-digit",
+      minute: "2-digit",
     });
   };
 
@@ -164,20 +175,21 @@ export function ReportsList() {
       <div className="flex flex-col sm:flex-row sm:items-center gap-4 p-4 bg-card border rounded-lg shadow-sm">
         <div className="flex items-center gap-2">
           <FolderKanban className="h-5 w-5 text-primary" />
-          <label htmlFor="project" className="text-sm font-medium">选择项目</label>
+          <label htmlFor="project" className="text-sm font-medium">
+            选择项目
+          </label>
         </div>
-        <Select
-          value={selectedProject}
-          onValueChange={handleSelectProject}
-        >
+        <Select value={selectedProject} onValueChange={handleSelectProject}>
           <SelectTrigger className="w-full sm:w-[300px] bg-background">
             <SelectValue placeholder="选择一个项目" />
           </SelectTrigger>
           <SelectContent>
             {projects.length === 0 ? (
-              <SelectItem value="none" disabled>暂无可用项目</SelectItem>
+              <SelectItem value="none" disabled>
+                暂无可用项目
+              </SelectItem>
             ) : (
-              projects.map(project => (
+              projects.map((project) => (
                 <SelectItem key={project.id} value={project.id}>
                   {project.name}
                 </SelectItem>
@@ -191,7 +203,7 @@ export function ReportsList() {
             variant="outline"
             size="sm"
             className="gap-2"
-            onClick={() => router.push('/projects')}
+            onClick={() => router.push("/projects")}
           >
             <FolderKanban className="h-4 w-4" />
             管理项目
@@ -235,7 +247,9 @@ export function ReportsList() {
                 <CardHeader className="bg-muted/30 border-b pb-4">
                   <div className="flex justify-between items-start">
                     <div>
-                      <CardTitle className="text-xl font-bold">{selectedReport.title}</CardTitle>
+                      <CardTitle className="text-xl font-bold">
+                        {selectedReport.title}
+                      </CardTitle>
                       <CardDescription className="mt-1 flex items-center gap-1">
                         <Calendar className="h-3.5 w-3.5" />
                         {formatDate(selectedReport.createdAt)}
@@ -247,8 +261,11 @@ export function ReportsList() {
                   </div>
                 </CardHeader>
                 <CardContent className="p-6 overflow-auto max-h-[600px]">
-                  <div className="prose max-w-full dark:prose-invert"
-                    dangerouslySetInnerHTML={{ __html: marked.parse(selectedReport.content) as string }}
+                  <div
+                    className="prose max-w-full dark:prose-invert"
+                    dangerouslySetInnerHTML={{
+                      __html: marked.parse(selectedReport.content) as string,
+                    }}
                   />
                 </CardContent>
               </Card>
@@ -260,14 +277,16 @@ export function ReportsList() {
                   <div className="flex items-center gap-2">
                     <BarChart className="h-5 w-5 text-primary" />
                     <h2 className="text-xl font-bold">
-                      {selectedProjectName ? `${selectedProjectName} 的报告` : '所有报告'}
+                      {selectedProjectName
+                        ? `${selectedProjectName} 的报告`
+                        : "所有报告"}
                     </h2>
                   </div>
                   <Button
                     variant="outline"
                     size="sm"
                     className="gap-2"
-                    onClick={() => router.push('/process')}
+                    onClick={() => router.push("/process")}
                   >
                     <FileText className="h-4 w-4" />
                     处理文件
@@ -282,8 +301,8 @@ export function ReportsList() {
                     <h3 className="text-lg font-medium">暂无报告</h3>
                     <p className="text-muted-foreground mt-2 mb-6 max-w-md">
                       {selectedProject
-                        ? '该项目下还没有生成任何报告。请处理一些文件以生成报告。'
-                        : '请选择一个项目以查看相关报告。'}
+                        ? "该项目下还没有生成任何报告。请处理一些文件以生成报告。"
+                        : "请选择一个项目以查看相关报告。"}
                     </p>
                     <Button className="gap-2" asChild>
                       <Link href="/process">
@@ -294,7 +313,7 @@ export function ReportsList() {
                   </div>
                 ) : (
                   <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-                    {reports.map(report => (
+                    {reports.map((report) => (
                       <Card
                         key={report.id}
                         className="group overflow-hidden transition-all duration-300 hover:shadow-md hover:border-primary/30 hover:-translate-y-1"
@@ -317,7 +336,10 @@ export function ReportsList() {
                         </CardHeader>
                         <CardContent className="pb-3">
                           <p className="text-sm text-muted-foreground line-clamp-2">
-                            {report.content.substring(0, 100).replace(/#+\s|[*_]/g, '')}...
+                            {report.content
+                              .substring(0, 100)
+                              .replace(/#+\s|[*_]/g, "")}
+                            ...
                           </p>
                         </CardContent>
                         <CardFooter className="pt-3 border-t flex justify-between">

@@ -1,10 +1,10 @@
-import { NextRequest, NextResponse } from 'next/server';
-import { createReadStream } from 'fs';
-import { stat } from 'fs/promises';
-import path from 'path';
-import archiver from 'archiver';
-import { Readable, PassThrough } from 'stream';
-import { prisma } from '@/lib/db';
+import { createReadStream } from "node:fs";
+import { stat } from "node:fs/promises";
+import path from "node:path";
+import { PassThrough, Readable } from "node:stream";
+import { prisma } from "@/lib/db";
+import archiver from "archiver";
+import { type NextRequest, NextResponse } from "next/server";
 
 export async function POST(req: NextRequest) {
   try {
@@ -12,8 +12,8 @@ export async function POST(req: NextRequest) {
 
     if (!fileIds || !Array.isArray(fileIds) || fileIds.length === 0) {
       return NextResponse.json(
-        { error: 'File IDs are required' },
-        { status: 400 }
+        { error: "文件ID是必填项" },
+        { status: 400 },
       );
     }
 
@@ -26,17 +26,14 @@ export async function POST(req: NextRequest) {
     });
 
     if (files.length === 0) {
-      return NextResponse.json(
-        { error: 'No files found' },
-        { status: 404 }
-      );
+      return NextResponse.json({ error: "未找到任何文件" }, { status: 404 });
     }
 
     // Create a pass-through stream to pipe the archive data through
     const passThrough = new PassThrough();
 
     // Create zip archive
-    const archive = archiver('zip', {
+    const archive = archiver("zip", {
       zlib: { level: 9 }, // Compression level
     });
 
@@ -64,19 +61,19 @@ export async function POST(req: NextRequest) {
 
     // Set appropriate headers
     const headers = new Headers();
-    headers.set('Content-Disposition', `attachment; filename="files.zip"`);
-    headers.set('Content-Type', 'application/zip');
+    headers.set("Content-Disposition", `attachment; filename="files.zip"`);
+    headers.set("Content-Type", "application/zip");
 
     // Create a new ReadableStream to send to the client
     const stream = new ReadableStream({
       start(controller) {
-        passThrough.on('data', (chunk) => {
+        passThrough.on("data", (chunk) => {
           controller.enqueue(chunk);
         });
-        passThrough.on('end', () => {
+        passThrough.on("end", () => {
           controller.close();
         });
-        passThrough.on('error', (err) => {
+        passThrough.on("error", (err) => {
           controller.error(err);
         });
       },
@@ -87,10 +84,10 @@ export async function POST(req: NextRequest) {
       headers,
     });
   } catch (error) {
-    console.error('Error creating zip archive:', error);
+    console.error("Error creating zip archive:", error);
     return NextResponse.json(
-      { error: 'Failed to create zip archive' },
-      { status: 500 }
+      { error: "创建zip压缩文件失败" },
+      { status: 500 },
     );
   }
 }

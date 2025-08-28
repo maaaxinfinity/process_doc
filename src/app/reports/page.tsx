@@ -1,8 +1,10 @@
-import { Suspense } from 'react';
-import { ReportsList } from './components/reports-list';
-import { BarChart } from 'lucide-react';
+import { BarChart } from "lucide-react";
+import { Suspense } from "react";
+import { ReportsList } from "./components/reports-list";
 
-export default async function ReportsPage({ searchParams }: { searchParams: { projectId?: string } }) {
+export default async function ReportsPage({
+  searchParams: _searchParams,
+}: { searchParams: { projectId?: string } }) {
   return (
     <div className="container mx-auto py-8 lg:py-12">
       <div className="mb-8 space-y-4">
@@ -19,14 +21,16 @@ export default async function ReportsPage({ searchParams }: { searchParams: { pr
 
       <div className="relative">
         <div className="absolute inset-0 bg-gradient-to-tr from-primary/5 via-background to-accent/5 -z-10 rounded-xl blur-xl opacity-50" />
-        <Suspense fallback={
-          <div className="flex items-center justify-center py-12">
-            <div className="flex flex-col items-center gap-2">
-              <div className="h-8 w-8 animate-spin rounded-full border-4 border-primary border-t-transparent"></div>
-              <p className="text-sm text-muted-foreground">加载报告中...</p>
+        <Suspense
+          fallback={
+            <div className="flex items-center justify-center py-12">
+              <div className="flex flex-col items-center gap-2">
+                <div className="h-8 w-8 animate-spin rounded-full border-4 border-primary border-t-transparent" />
+                <p className="text-sm text-muted-foreground">加载报告中...</p>
+              </div>
             </div>
-          </div>
-        }>
+          }
+        >
           <ReportsList />
         </Suspense>
       </div>

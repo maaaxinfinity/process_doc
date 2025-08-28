@@ -1,38 +1,35 @@
-import { NextRequest, NextResponse } from 'next/server';
-import { prisma } from '@/lib/db';
-
-interface Params {
-  params: {
-    id: string;
-  };
-}
+import { prisma } from "@/lib/db";
+import { type NextRequest, NextResponse } from "next/server";
 
 // Get a specific report
-export async function GET(req: NextRequest, { params }: Params) {
+export async function GET(
+  _req: NextRequest,
+  { params }: { params: { id: string } },
+) {
   try {
     const report = await prisma.report.findUnique({
       where: { id: params.id },
     });
 
     if (!report) {
-      return NextResponse.json(
-        { error: 'Report not found' },
-        { status: 404 }
-      );
+      return NextResponse.json({ error: "报告未找到" }, { status: 404 });
     }
 
     return NextResponse.json(report);
   } catch (error) {
-    console.error('Error fetching report:', error);
+    console.error("Error fetching report:", error);
     return NextResponse.json(
-      { error: 'Failed to fetch report' },
-      { status: 500 }
+      { error: "获取报告失败" },
+      { status: 500 },
     );
   }
 }
 
 // Delete a report
-export async function DELETE(req: NextRequest, { params }: Params) {
+export async function DELETE(
+  _req: NextRequest,
+  { params }: { params: { id: string } },
+) {
   try {
     await prisma.report.delete({
       where: { id: params.id },
@@ -40,10 +37,10 @@ export async function DELETE(req: NextRequest, { params }: Params) {
 
     return NextResponse.json({ success: true }, { status: 200 });
   } catch (error) {
-    console.error('Error deleting report:', error);
+    console.error("Error deleting report:", error);
     return NextResponse.json(
-      { error: 'Failed to delete report' },
-      { status: 500 }
+      { error: "删除报告失败" },
+      { status: 500 },
     );
   }
 }

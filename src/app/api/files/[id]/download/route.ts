@@ -1,17 +1,14 @@
-import { NextRequest, NextResponse } from 'next/server';
-import { createReadStream } from 'fs';
-import { stat } from 'fs/promises';
-import { prisma } from '@/lib/db';
+import { createReadStream } from "node:fs";
+import { stat } from "node:fs/promises";
+import { prisma } from "@/lib/db";
+import { type NextRequest, NextResponse } from "next/server";
 
-interface Params {
-  params: {
-    id: string;
-  };
-}
-
-export async function GET(req: NextRequest, { params }: Params) {
+export async function GET(
+  _req: NextRequest,
+  context: { params: { id: string } },
+) {
   try {
-    const fileId = params.id;
+    const fileId = context.params.id;
 
     // Get file from database
     const file = await prisma.file.findUnique({
@@ -19,19 +16,16 @@ export async function GET(req: NextRequest, { params }: Params) {
     });
 
     if (!file) {
-      return NextResponse.json(
-        { error: 'File not found' },
-        { status: 404 }
-      );
+      return NextResponse.json({ error: "文件未找到" }, { status: 404 });
     }
 
     // Check if file exists on disk
     try {
       await stat(file.path);
-    } catch (err) {
+    } catch (_err) {
       return NextResponse.json(
-        { error: 'File not found on disk' },
-        { status: 404 }
+        { error: "文件在磁盘上未找到" },
+        { status: 404 },
       );
     }
 
@@ -40,18 +34,18 @@ export async function GET(req: NextRequest, { params }: Params) {
 
     // Set appropriate headers
     const headers = new Headers();
-    headers.set('Content-Disposition', `attachment; filename="${file.name}"`);
-    headers.set('Content-Type', file.mimeType || 'application/octet-stream');
+    headers.set("Content-Disposition", `attachment; filename="${file.name}"`);
+    headers.set("Content-Type", file.mimeType || "application/octet-stream");
 
     // Return response with file stream
-    return new NextResponse(fileStream as any, {
+    return new NextResponse(fileStream as unknown as BodyInit, {
       headers,
     });
   } catch (error) {
-    console.error('Error downloading file:', error);
+    console.error("Error downloading file:", error);
     return NextResponse.json(
-      { error: 'Failed to download file' },
-      { status: 500 }
+      { error: "下载文件失败" },
+      { status: 500 },
     );
   }
 }

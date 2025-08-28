@@ -1,12 +1,19 @@
 "use client";
 
-import { Suspense } from 'react';
-import Link from 'next/link';
-import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
-import { CreateProjectButton } from './components/create-project-button';
-import { ProjectsList } from './components/projects-list';
-import { FolderKanban, Sparkles } from 'lucide-react';
+import { Button } from "@/components/ui/button";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardFooter,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
+import { FolderKanban, Sparkles } from "lucide-react";
+import Link from "next/link";
+import { Suspense } from "react";
+import { CreateProjectButton } from "./components/create-project-button";
+import { ProjectsList } from "./components/projects-list";
 
 export default function ProjectsPage() {
   return (
@@ -14,7 +21,7 @@ export default function ProjectsPage() {
       {/* 装饰背景元素 */}
       <div className="absolute top-20 right-10 w-64 h-64 bg-primary/5 rounded-full blur-3xl opacity-60 -z-10" />
       <div className="absolute bottom-10 left-10 w-80 h-80 bg-primary/10 rounded-full blur-3xl opacity-40 -z-10" />
-      
+
       {/* 页面标题区域 */}
       <div className="mb-12 space-y-4 relative">
         <div className="inline-flex items-center gap-2 rounded-full bg-primary/10 px-3 py-1 text-sm font-medium text-primary mb-2">
@@ -49,14 +56,18 @@ export default function ProjectsPage() {
       <div className="relative">
         <div className="absolute inset-0 bg-gradient-to-b from-primary/5 via-transparent to-primary/5 -z-10 rounded-2xl opacity-50" />
         <div className="glassmorphism rounded-xl p-6 shadow-sm">
-          <Suspense fallback={
-            <div className="flex items-center justify-center py-16">
-              <div className="flex flex-col items-center gap-2">
-                <div className="h-10 w-10 animate-spin rounded-full border-4 border-primary/20 border-t-primary"></div>
-                <p className="text-sm text-muted-foreground mt-3">加载项目中...</p>
+          <Suspense
+            fallback={
+              <div className="flex items-center justify-center py-16">
+                <div className="flex flex-col items-center gap-2">
+                  <div className="h-10 w-10 animate-spin rounded-full border-4 border-primary/20 border-t-primary" />
+                  <p className="text-sm text-muted-foreground mt-3">
+                    加载项目中...
+                  </p>
+                </div>
               </div>
-            </div>
-          }>
+            }
+          >
             <ProjectsList />
           </Suspense>
         </div>

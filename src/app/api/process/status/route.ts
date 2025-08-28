@@ -1,16 +1,18 @@
-import { NextRequest, NextResponse } from 'next/server';
-import { prisma } from '@/lib/db';
-import { ProcessingTask } from '@/generated/prisma/client';
+import { ProcessingTask } from "@/generated/prisma/client";
+import { prisma } from "@/lib/db";
+import { type NextRequest, NextResponse } from "next/server";
+
+export const dynamic = 'force-dynamic'
 
 export async function GET(req: NextRequest) {
   try {
     const { searchParams } = new URL(req.url);
-    const taskId = searchParams.get('taskId');
+    const taskId = searchParams.get("taskId");
 
     if (!taskId) {
       return NextResponse.json(
-        { error: 'Task ID is required' },
-        { status: 400 }
+        { error: "任务ID是必填项" },
+        { status: 400 },
       );
     }
 
@@ -19,10 +21,7 @@ export async function GET(req: NextRequest) {
     });
 
     if (!task) {
-      return NextResponse.json(
-        { error: 'Task not found' },
-        { status: 404 }
-      );
+      return NextResponse.json({ error: "任务未找到" }, { status: 404 });
     }
 
     return NextResponse.json({
@@ -36,10 +35,10 @@ export async function GET(req: NextRequest) {
       error: task.error,
     });
   } catch (error) {
-    console.error('Error checking processing status:', error);
+    console.error("Error checking processing status:", error);
     return NextResponse.json(
-      { error: 'Failed to check processing status' },
-      { status: 500 }
+      { error: "检查处理状态失败" },
+      { status: 500 },
     );
   }
 }

@@ -1,25 +1,32 @@
 "use client";
 
-import { useState, useEffect } from 'react';
-import { useRouter } from 'next/navigation';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { Textarea } from '@/components/ui/textarea';
-import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
+import { Button } from "@/components/ui/button";
 import {
-  Key,
-  Globe,
-  Cpu,
-  Lock,
-  Layers,
-  Zap,
-  RefreshCw,
-  MessageSquare,
-  CheckCircle,
+  Card,
+  CardContent,
+  CardDescription,
+  CardFooter,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
+import {
   AlertCircle,
+  CheckCircle,
+  Cpu,
+  Globe,
+  Key,
+  Layers,
+  Loader2,
+  Lock,
+  MessageSquare,
+  RefreshCw,
   Save,
-  Loader2
-} from 'lucide-react';
+  Zap,
+} from "lucide-react";
+import { useRouter } from "next/navigation";
+import { useEffect, useState } from "react";
 
 interface Settings {
   id: string;
@@ -44,15 +51,15 @@ export function SettingsForm() {
   useEffect(() => {
     async function fetchSettings() {
       try {
-        const response = await fetch('/api/settings');
+        const response = await fetch("/api/settings");
         if (!response.ok) {
-          throw new Error('获取设置失败');
+          throw new Error("获取设置失败");
         }
         const data = await response.json();
         setSettings(data);
       } catch (err) {
-        console.error('获取设置出错:', err);
-        setError('加载设置失败，请重试。');
+        console.error("获取设置出错:", err);
+        setError("加载设置失败，请重试。");
       } finally {
         setLoading(false);
       }
@@ -60,15 +67,19 @@ export function SettingsForm() {
     fetchSettings();
   }, []);
 
-  const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
+  const handleChange = (
+    e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>,
+  ) => {
     const { id, value } = e.target;
-    setSettings(prev => prev ? { ...prev, [id]: value } : null);
+    setSettings((prev) => (prev ? { ...prev, [id]: value } : null));
     setSuccess(false);
   };
 
   const handleNumberChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const { id, value } = e.target;
-    setSettings(prev => prev ? { ...prev, [id]: parseInt(value, 10) || 0 } : null);
+    setSettings((prev) =>
+      prev ? { ...prev, [id]: Number.parseInt(value, 10) || 0 } : null,
+    );
     setSuccess(false);
   };
 
@@ -81,23 +92,23 @@ export function SettingsForm() {
     setSuccess(false);
 
     try {
-      const response = await fetch('/api/settings', {
-        method: 'POST',
+      const response = await fetch("/api/settings", {
+        method: "POST",
         headers: {
-          'Content-Type': 'application/json',
+          "Content-Type": "application/json",
         },
         body: JSON.stringify(settings),
       });
 
       if (!response.ok) {
-        throw new Error('保存设置失败');
+        throw new Error("保存设置失败");
       }
 
       setSuccess(true);
       router.refresh(); // 刷新以反映任何更改
     } catch (err) {
-      console.error('保存设置出错:', err);
-      setError('保存设置失败，请重试。');
+      console.error("保存设置出错:", err);
+      setError("保存设置失败，请重试。");
     } finally {
       setIsSaving(false);
     }
@@ -107,7 +118,7 @@ export function SettingsForm() {
     return (
       <div className="flex items-center justify-center py-12">
         <div className="flex flex-col items-center gap-2">
-          <div className="h-8 w-8 animate-spin rounded-full border-4 border-primary border-t-transparent"></div>
+          <div className="h-8 w-8 animate-spin rounded-full border-4 border-primary border-t-transparent" />
           <p className="text-sm text-muted-foreground">加载设置中...</p>
         </div>
       </div>
@@ -172,12 +183,14 @@ export function SettingsForm() {
             <div className="grid gap-3">
               <div className="flex items-center gap-2">
                 <Key className="h-4 w-4 text-primary" />
-                <label htmlFor="apiKey" className="text-sm font-medium">LLM API 密钥</label>
+                <label htmlFor="apiKey" className="text-sm font-medium">
+                  LLM API 密钥
+                </label>
               </div>
               <Input
                 id="apiKey"
                 type="password"
-                value={settings.apiKey || ''}
+                value={settings.apiKey || ""}
                 onChange={handleChange}
                 placeholder="输入您的 LLM API 密钥"
                 className="bg-background transition-all duration-300"
@@ -190,12 +203,14 @@ export function SettingsForm() {
             <div className="grid gap-3">
               <div className="flex items-center gap-2">
                 <Globe className="h-4 w-4 text-primary" />
-                <label htmlFor="apiEndpoint" className="text-sm font-medium">LLM API 端点</label>
+                <label htmlFor="apiEndpoint" className="text-sm font-medium">
+                  LLM API 端点
+                </label>
               </div>
               <Input
                 id="apiEndpoint"
                 type="text"
-                value={settings.apiEndpoint || ''}
+                value={settings.apiEndpoint || ""}
                 onChange={handleChange}
                 placeholder="例如：https://api.openai.com/v1/chat/completions"
                 className="bg-background transition-all duration-300"
@@ -208,12 +223,14 @@ export function SettingsForm() {
             <div className="grid gap-3">
               <div className="flex items-center gap-2">
                 <Cpu className="h-4 w-4 text-primary" />
-                <label htmlFor="modelName" className="text-sm font-medium">LLM 模型名称</label>
+                <label htmlFor="modelName" className="text-sm font-medium">
+                  LLM 模型名称
+                </label>
               </div>
               <Input
                 id="modelName"
                 type="text"
-                value={settings.modelName || ''}
+                value={settings.modelName || ""}
                 onChange={handleChange}
                 placeholder="例如：gpt-4o"
                 className="bg-background transition-all duration-300"
@@ -226,12 +243,14 @@ export function SettingsForm() {
             <div className="grid gap-3">
               <div className="flex items-center gap-2">
                 <Lock className="h-4 w-4 text-primary" />
-                <label htmlFor="accessKey" className="text-sm font-medium">站点访问密钥 (可选)</label>
+                <label htmlFor="accessKey" className="text-sm font-medium">
+                  站点访问密钥 (可选)
+                </label>
               </div>
               <Input
                 id="accessKey"
                 type="password"
-                value={settings.accessKey || ''}
+                value={settings.accessKey || ""}
                 onChange={handleChange}
                 placeholder="输入站点访问密钥"
                 className="bg-background transition-all duration-300"
@@ -249,7 +268,9 @@ export function SettingsForm() {
               <div className="grid gap-3">
                 <div className="flex items-center gap-2">
                   <Layers className="h-4 w-4 text-primary" />
-                  <label htmlFor="batchSize" className="text-sm font-medium">批处理大小</label>
+                  <label htmlFor="batchSize" className="text-sm font-medium">
+                    批处理大小
+                  </label>
                 </div>
                 <Input
                   id="batchSize"
@@ -268,7 +289,9 @@ export function SettingsForm() {
               <div className="grid gap-3">
                 <div className="flex items-center gap-2">
                   <Zap className="h-4 w-4 text-primary" />
-                  <label htmlFor="concurrency" className="text-sm font-medium">并发数</label>
+                  <label htmlFor="concurrency" className="text-sm font-medium">
+                    并发数
+                  </label>
                 </div>
                 <Input
                   id="concurrency"
@@ -287,7 +310,9 @@ export function SettingsForm() {
               <div className="grid gap-3">
                 <div className="flex items-center gap-2">
                   <RefreshCw className="h-4 w-4 text-primary" />
-                  <label htmlFor="maxRetries" className="text-sm font-medium">最大重试次数</label>
+                  <label htmlFor="maxRetries" className="text-sm font-medium">
+                    最大重试次数
+                  </label>
                 </div>
                 <Input
                   id="maxRetries"
@@ -307,11 +332,13 @@ export function SettingsForm() {
             <div className="grid gap-3 pt-2">
               <div className="flex items-center gap-2">
                 <MessageSquare className="h-4 w-4 text-primary" />
-                <label htmlFor="systemPrompt" className="text-sm font-medium">系统提示 (可选)</label>
+                <label htmlFor="systemPrompt" className="text-sm font-medium">
+                  系统提示 (可选)
+                </label>
               </div>
               <Textarea
                 id="systemPrompt"
-                value={settings.systemPrompt || ''}
+                value={settings.systemPrompt || ""}
                 onChange={handleChange}
                 placeholder="输入 LLM 的系统提示"
                 rows={5}
@@ -325,11 +352,7 @@ export function SettingsForm() {
         </CardContent>
 
         <CardFooter className="flex justify-end py-6 border-t">
-          <Button
-            type="submit"
-            disabled={isSaving}
-            className="gap-2"
-          >
+          <Button type="submit" disabled={isSaving} className="gap-2">
             {isSaving ? (
               <>
                 <Loader2 className="h-4 w-4 animate-spin" />

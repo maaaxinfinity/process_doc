@@ -1,11 +1,25 @@
 "use client";
 
-import { useEffect, useState } from 'react';
-import Link from 'next/link';
-import { useRouter } from 'next/navigation';
-import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
-import { FolderOpen, FileText, Clock, Trash2, ChevronRight, Plus } from 'lucide-react';
+import { Button } from "@/components/ui/button";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardFooter,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
+import {
+  ChevronRight,
+  Clock,
+  FileText,
+  FolderOpen,
+  Plus,
+  Trash2,
+} from "lucide-react";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { useEffect, useState } from "react";
 
 interface Project {
   id: string;
@@ -23,17 +37,17 @@ export function ProjectsList() {
   useEffect(() => {
     async function fetchProjects() {
       try {
-        const response = await fetch('/api/projects');
+        const response = await fetch("/api/projects");
 
         if (!response.ok) {
-          throw new Error('获取项目失败');
+          throw new Error("获取项目失败");
         }
 
         const data = await response.json();
         setProjects(data);
       } catch (err) {
-        console.error('获取项目时出错:', err);
-        setError('加载项目失败，请重试。');
+        console.error("获取项目时出错:", err);
+        setError("加载项目失败，请重试。");
       } finally {
         setLoading(false);
       }
@@ -43,25 +57,25 @@ export function ProjectsList() {
   }, []);
 
   async function handleDelete(id: string) {
-    if (!confirm('确定要删除这个项目吗？')) {
+    if (!confirm("确定要删除这个项目吗？")) {
       return;
     }
 
     try {
       const response = await fetch(`/api/projects/${id}`, {
-        method: 'DELETE',
+        method: "DELETE",
       });
 
       if (!response.ok) {
-        throw new Error('删除项目失败');
+        throw new Error("删除项目失败");
       }
 
       // 从列表中移除已删除的项目
-      setProjects(projects.filter(project => project.id !== id));
+      setProjects(projects.filter((project) => project.id !== id));
       router.refresh();
     } catch (err) {
-      console.error('删除项目时出错:', err);
-      alert('删除项目失败，请重试。');
+      console.error("删除项目时出错:", err);
+      alert("删除项目失败，请重试。");
     }
   }
 
@@ -70,7 +84,7 @@ export function ProjectsList() {
       <div className="flex items-center justify-center py-16">
         <div className="flex flex-col items-center gap-4">
           <div className="relative">
-            <div className="h-12 w-12 animate-spin rounded-full border-4 border-primary/20 border-t-primary"></div>
+            <div className="h-12 w-12 animate-spin rounded-full border-4 border-primary/20 border-t-primary" />
             <div className="absolute inset-0 flex items-center justify-center">
               <FolderOpen className="h-5 w-5 text-primary animate-pulse" />
             </div>
@@ -100,7 +114,7 @@ export function ProjectsList() {
     return (
       <div className="flex flex-col items-center justify-center py-20 px-4 text-center">
         <div className="relative mb-6">
-          <div className="absolute inset-0 bg-primary/20 rounded-full blur-lg opacity-50 animate-pulse"></div>
+          <div className="absolute inset-0 bg-primary/20 rounded-full blur-lg opacity-50 animate-pulse" />
           <div className="relative rounded-full bg-gradient-to-br from-primary/20 to-primary/5 p-4 border border-primary/20">
             <FolderOpen className="h-8 w-8 text-primary" />
           </div>
@@ -111,11 +125,18 @@ export function ProjectsList() {
         <p className="text-muted-foreground text-lg mb-8 max-w-md leading-relaxed">
           开始您的第一个项目，高效管理文档和报告
         </p>
-        <Button 
+        <Button
           className="gap-2 bg-gradient-to-r from-primary to-primary/80 hover:from-primary/90 hover:to-primary/70 transition-all duration-300 shadow-lg hover:shadow-xl transform hover:-translate-y-0.5"
           asChild
         >
-          <Link href="#" onClick={() => document.querySelector<HTMLButtonElement>('[aria-label="创建项目"]')?.click()}>
+          <Link
+            href="#"
+            onClick={() =>
+              document
+                .querySelector<HTMLButtonElement>('[aria-label="创建项目"]')
+                ?.click()
+            }
+          >
             <Plus className="h-5 w-5" />
             创建第一个项目
           </Link>
@@ -144,31 +165,44 @@ export function ProjectsList() {
             </div>
             <CardDescription className="flex items-center gap-1 text-xs mt-2">
               <Clock className="h-3 w-3" />
-              创建于 {new Date(project.createdAt).toLocaleDateString('zh-CN', {
-                year: 'numeric',
-                month: 'long',
-                day: 'numeric'
+              创建于{" "}
+              {new Date(project.createdAt).toLocaleDateString("zh-CN", {
+                year: "numeric",
+                month: "long",
+                day: "numeric",
               })}
             </CardDescription>
           </CardHeader>
           <CardContent className="pb-3">
             <p className="text-sm text-muted-foreground line-clamp-2 min-h-[40px]">
-              {project.description || '暂无描述'}
+              {project.description || "暂无描述"}
             </p>
 
             <div className="flex items-center gap-2 mt-4">
               <div className="flex h-6 w-6 items-center justify-center rounded-full bg-primary/10">
                 <FileText className="h-3 w-3 text-primary" />
               </div>
-              <span className="text-xs text-muted-foreground">管理项目文件</span>
+              <span className="text-xs text-muted-foreground">
+                管理项目文件
+              </span>
             </div>
           </CardContent>
           <CardFooter className="flex justify-between pt-3 border-t">
-            <Button variant="ghost" size="sm" className="text-destructive hover:text-destructive hover:bg-destructive/10" onClick={() => handleDelete(project.id)}>
+            <Button
+              variant="ghost"
+              size="sm"
+              className="text-destructive hover:text-destructive hover:bg-destructive/10"
+              onClick={() => handleDelete(project.id)}
+            >
               <Trash2 className="h-4 w-4 mr-1" />
               删除
             </Button>
-            <Button variant="ghost" size="sm" className="gap-1 group-hover:text-primary" asChild>
+            <Button
+              variant="ghost"
+              size="sm"
+              className="gap-1 group-hover:text-primary"
+              asChild
+            >
               <Link href={`/projects/${project.id}`}>
                 查看详情
                 <ChevronRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />

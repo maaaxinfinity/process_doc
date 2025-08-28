@@ -1,6 +1,6 @@
-import { Suspense } from 'react';
-import { SettingsForm } from './components/settings-form';
-import { Settings } from 'lucide-react';
+import { Settings } from "lucide-react";
+import { Suspense } from "react";
+import { SettingsForm } from "./components/settings-form";
 
 export default function SettingsPage() {
   return (
@@ -19,14 +19,16 @@ export default function SettingsPage() {
 
       <div className="max-w-3xl mx-auto relative">
         <div className="absolute inset-0 bg-gradient-to-tr from-primary/5 via-background to-secondary/5 -z-10 rounded-xl blur-xl opacity-50" />
-        <Suspense fallback={
-          <div className="flex items-center justify-center py-12">
-            <div className="flex flex-col items-center gap-2">
-              <div className="h-8 w-8 animate-spin rounded-full border-4 border-primary border-t-transparent"></div>
-              <p className="text-sm text-muted-foreground">加载设置中...</p>
+        <Suspense
+          fallback={
+            <div className="flex items-center justify-center py-12">
+              <div className="flex flex-col items-center gap-2">
+                <div className="h-8 w-8 animate-spin rounded-full border-4 border-primary border-t-transparent" />
+                <p className="text-sm text-muted-foreground">加载设置中...</p>
+              </div>
             </div>
-          </div>
-        }>
+          }
+        >
           <SettingsForm />
         </Suspense>
       </div>

@@ -1,6 +1,9 @@
-import { NextRequest, NextResponse } from 'next/server';
-import { prisma } from '@/lib/db';
-import { ProcessingTask } from '@/generated/prisma/client';
+import { readFile } from "node:fs/promises";
+import path from "node:path";
+import { decrypt } from "@/lib/crypto";
+import { prisma } from "@/lib/db";
+import type { File, ProcessingTask, Settings } from "@prisma/client";
+import { type NextRequest, NextResponse } from "next/server";
 
 export async function POST(req: NextRequest) {
   try {
@@ -8,8 +11,8 @@ export async function POST(req: NextRequest) {
 
     if (!projectId) {
       return NextResponse.json(
-        { error: 'Project ID is required' },
-        { status: 400 }
+        { error: "项目ID是必填项" },
+        { status: 400 },
       );
     }
 
@@ -19,20 +22,27 @@ export async function POST(req: NextRequest) {
     });
 
     if (!project) {
-      return NextResponse.json(
-        { error: 'Project not found' },
-        { status: 404 }
-      );
+      return NextResponse.json({ error: "项目未找到" }, { status: 404 });
     }
 
     // Get settings
     const settings = await prisma.settings.findFirst();
 
-    if (!settings || !settings.apiKey || !settings.apiEndpoint || !settings.modelName) {
+    if (
+      !settings ||
+      !settings.apiKey ||
+      !settings.apiEndpoint ||
+      !settings.modelName
+    ) {
       return NextResponse.json(
-        { error: 'LLM API settings are not configured' },
-        { status: 400 }
+        { error: "LLM API设置未配置" },
+        { status: 400 },
       );
+    }
+
+    // Decrypt sensitive fields
+    if (settings.apiKey) {
+      settings.apiKey = decrypt(settings.apiKey);
     }
 
     // Get unprocessed files for the project
@@ -45,8 +55,8 @@ export async function POST(req: NextRequest) {
 
     if (files.length === 0) {
       return NextResponse.json(
-        { error: 'No unprocessed files found in the project' },
-        { status: 400 }
+        { error: "项目中没有未处理的文件" },
+        { status: 400 },
       );
     }
 
@@ -54,7 +64,7 @@ export async function POST(req: NextRequest) {
     const task = await prisma.processingTask.create({
       data: {
         projectId,
-        status: 'Initializing batch processing',
+        status: "正在初始化批量处理",
         progress: 0,
         processedFiles: 0,
         totalFiles: files.length,
@@ -69,14 +79,14 @@ export async function POST(req: NextRequest) {
 
     return NextResponse.json({
       taskId: task.id,
-      status: 'Processing started',
+      status: "处理已开始",
       totalFiles: files.length,
     });
   } catch (error) {
-    console.error('Error starting processing:', error);
+    console.error("Error starting processing:", error);
     return NextResponse.json(
-      { error: 'Failed to start processing' },
-      { status: 500 }
+      { error: "启动处理失败" },
+      { status: 500 },
     );
   }
 }
@@ -85,13 +95,15 @@ export async function POST(req: NextRequest) {
 async function processFiles(
   taskId: string,
   projectId: string,
-  files: any[],
+  files: File[],
   batchSize: number,
-  settings: any
+  settings: Settings,
 ) {
   try {
     // Fetch the task from the database
-    let task = await prisma.processingTask.findUnique({ where: { id: taskId } });
+    let task: ProcessingTask | null = await prisma.processingTask.findUnique({
+      where: { id: taskId },
+    });
 
     if (!task) {
       console.error(`Task ${taskId} not found in database`);
@@ -101,11 +113,11 @@ async function processFiles(
     // Update status
     task = await prisma.processingTask.update({
       where: { id: taskId },
-      data: { status: 'Processing files' },
+      data: { status: "正在处理文件" },
     });
 
     // Process files in batches
-    const batches = [];
+    const batches: File[][] = [];
     for (let i = 0; i < files.length; i += batchSize) {
       batches.push(files.slice(i, i + batchSize));
     }
@@ -120,12 +132,12 @@ async function processFiles(
       // Update status in database
       task = await prisma.processingTask.update({
         where: { id: taskId },
-        data: { status: `Processing batch ${i + 1} of ${batches.length}` },
+        data: { status: `正在处理批次 ${i + 1} / ${batches.length}` },
       });
 
       try {
         // Process batch
-        const result = await processBatch(projectId, batch, settings);
+        const _result = await processBatch(projectId, batch, settings);
 
         // Update counts
         processedFiles += batch.length;
@@ -145,7 +157,7 @@ async function processFiles(
         await prisma.file.updateMany({
           where: {
             id: {
-              in: batch.map(file => file.id),
+              in: batch.map((file) => file.id),
             },
           },
           data: {
@@ -156,10 +168,11 @@ async function processFiles(
         console.error(`Error processing batch ${i + 1}:`, error);
 
         // Update status with error in database
-        const errorMessage = error instanceof Error ? error.message : String(error);
+        const errorMessage =
+          error instanceof Error ? error.message : String(error);
         task = await prisma.processingTask.update({
           where: { id: taskId },
-          data: { status: `Error processing batch ${i + 1}: ${errorMessage}` },
+          data: { status: `处理批次 ${i + 1} 时出错: ${errorMessage}` },
         });
 
         // Try to continue with next batch
@@ -170,20 +183,20 @@ async function processFiles(
     await prisma.processingTask.update({
       where: { id: taskId },
       data: {
-        status: 'Processing completed',
+        status: "处理完成",
         completed: true,
         endTime: new Date(),
       },
     });
   } catch (error) {
-    console.error('Error in processFiles:', error);
+    console.error("Error in processFiles:", error);
 
     // Update task with error in database
     const errorMessage = error instanceof Error ? error.message : String(error);
     await prisma.processingTask.update({
       where: { id: taskId },
       data: {
-        status: `Error: ${errorMessage}`,
+        status: `处理文件时出错: ${errorMessage}`,
         error: errorMessage,
         completed: true,
         endTime: new Date(),
@@ -193,20 +206,38 @@ async function processFiles(
 }
 
 // Process a single batch of files
-async function processBatch(projectId: string, files: any[], settings: any) {
+async function processBatch(
+  projectId: string,
+  files: File[],
+  settings: Settings,
+) {
   // Extract text content from files
-  const fileContents = files.map(file => file.content || '');
+  const fileContents = await Promise.all(
+    files.map(async (file) => {
+      const filePath = path.join(process.cwd(), file.path);
+      try {
+        // We will only attempt to read content from text-based files.
+        if (file.mimeType.startsWith("text/")) {
+          return await readFile(filePath, "utf-8");
+        }
+        return ""; // Return empty string for non-text files
+      } catch (error) {
+        console.error(`Error reading file ${filePath}:`, error);
+        return ""; // Return empty string if file cannot be read
+      }
+    }),
+  );
 
   // Skip if no content
-  if (fileContents.every(content => !content)) {
-    throw new Error('No content found in batch files');
+  if (fileContents.every((content) => !content)) {
+    throw new Error("批处理文件中没有内容");
   }
 
   // Use LLM to process the batch
   const reportContent = await processWithLLM(fileContents, settings);
 
   // Generate report title from first file name
-  const reportTitle = `Report: ${files[0].name} + ${files.length - 1} more files`;
+  const reportTitle = `报告: ${files[0].name} 及其他 ${files.length - 1} 个文件`;
 
   // Save the report to the database
   const report = await prisma.report.create({
@@ -214,7 +245,9 @@ async function processBatch(projectId: string, files: any[], settings: any) {
       title: reportTitle,
       content: reportContent,
       projectId,
-      sourceFiles: files.map(file => file.id).join(','),
+      sourceFiles: {
+        connect: files.map((file) => ({ id: file.id })),
+      },
     },
   });
 
@@ -222,34 +255,40 @@ async function processBatch(projectId: string, files: any[], settings: any) {
 }
 
 // Process text with LLM
-async function processWithLLM(fileContents: string[], settings: any) {
-  const combinedContent = fileContents.join('\n\n--- Next Document ---\n\n');
+async function processWithLLM(fileContents: string[], settings: Settings) {
+  const combinedContent = fileContents.join("\n\n--- Next Document ---\n\n");
 
   try {
-    const response = await fetch(settings.apiEndpoint, {
-      method: 'POST',
+    const response = await fetch(settings.apiEndpoint as string, {
+      method: "POST",
       headers: {
-        'Content-Type': 'application/json',
-        'Authorization': `Bearer ${settings.apiKey}`, // Assuming Bearer token authentication
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${settings.apiKey}`, // Assuming Bearer token authentication
       },
       body: JSON.stringify({
         model: settings.modelName,
-        prompt: settings.systemPrompt ? `${settings.systemPrompt}\n\n${combinedContent}` : combinedContent,
+        prompt: settings.systemPrompt
+          ? `${settings.systemPrompt}\n\n${combinedContent}`
+          : combinedContent,
         // Add other LLM specific parameters as needed
       }),
     });
 
     if (!response.ok) {
       const errorData = await response.json();
-      throw new Error(`LLM API error: ${response.status} - ${errorData.message || JSON.stringify(errorData)}`);
+      throw new Error(
+        `LLM API 错误: ${response.status} - ${errorData.message || JSON.stringify(errorData)}`,
+      );
     }
 
     const result = await response.json();
     // Assuming the LLM response contains a 'text' field with the generated report
     return result.text || JSON.stringify(result, null, 2);
   } catch (error) {
-    console.error('Error calling LLM API:', error);
-    throw new Error(`Failed to get response from LLM API: ${error instanceof Error ? error.message : String(error)}`);
+    console.error("Error calling LLM API:", error);
+    throw new Error(
+      `从LLM API获取响应失败: ${error instanceof Error ? error.message : String(error)}`,
+    );
   }
 }
 

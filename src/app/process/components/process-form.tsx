@@ -1,13 +1,19 @@
 "use client";
 
-import { useState, useEffect } from 'react';
-import { useRouter } from 'next/navigation';
 import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Select } from "@/components/ui/select";
-import { Card } from "@/components/ui/card";
-import { Loader2, Upload, FileCheck, AlertCircle, ArrowRight } from "lucide-react";
-import Link from 'next/link';
+import {
+  AlertCircle,
+  ArrowRight,
+  FileCheck,
+  Loader2,
+  Upload,
+} from "lucide-react";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { useEffect, useState } from "react";
 
 interface Project {
   id: string;
@@ -18,7 +24,7 @@ export function ProcessForm() {
   const router = useRouter();
   const [projects, setProjects] = useState<Project[]>([]);
   const [loading, setLoading] = useState(true);
-  const [selectedProjectId, setSelectedProjectId] = useState<string>('');
+  const [selectedProjectId, setSelectedProjectId] = useState<string>("");
   const [processing, setProcessing] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [successMessage, setSuccessMessage] = useState<string | null>(null);
@@ -27,15 +33,15 @@ export function ProcessForm() {
   useEffect(() => {
     async function fetchProjects() {
       try {
-        const response = await fetch('/api/projects');
+        const response = await fetch("/api/projects");
         if (!response.ok) {
-          throw new Error('获取项目失败');
+          throw new Error("获取项目失败");
         }
         const data = await response.json();
         setProjects(data);
       } catch (err) {
-        console.error('获取项目时出错:', err);
-        setError('无法加载项目列表，请重试。');
+        console.error("获取项目时出错:", err);
+        setError("无法加载项目列表，请重试。");
       } finally {
         setLoading(false);
       }
@@ -47,21 +53,21 @@ export function ProcessForm() {
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     if (!selectedProjectId) {
-      setError('请选择一个项目');
+      setError("请选择一个项目");
       return;
     }
 
     setProcessing(true);
     setError(null);
     setSuccessMessage(null);
-    setProcessingStatus('正在开始处理...');
+    setProcessingStatus("正在开始处理...");
 
     try {
       // 发送处理请求
-      const response = await fetch('/api/process', {
-        method: 'POST',
+      const response = await fetch("/api/process", {
+        method: "POST",
         headers: {
-          'Content-Type': 'application/json',
+          "Content-Type": "application/json",
         },
         body: JSON.stringify({
           projectId: selectedProjectId,
@@ -69,7 +75,7 @@ export function ProcessForm() {
       });
 
       if (!response.ok) {
-        throw new Error('处理请求失败');
+        throw new Error("处理请求失败");
       }
 
       const { jobId } = await response.json();
@@ -84,23 +90,25 @@ export function ProcessForm() {
         if (statusChecks > maxStatusChecks) {
           clearInterval(statusCheck);
           setProcessingStatus(null);
-          setSuccessMessage('处理已在后台继续，请稍后查看报告。');
+          setSuccessMessage("处理已在后台继续，请稍后查看报告。");
           setProcessing(false);
           return;
         }
 
         try {
-          const statusResponse = await fetch(`/api/process/status?jobId=${jobId}`);
+          const statusResponse = await fetch(
+            `/api/process/status?jobId=${jobId}`,
+          );
           if (!statusResponse.ok) {
-            throw new Error('获取状态失败');
+            throw new Error("获取状态失败");
           }
 
           const statusData = await statusResponse.json();
 
-          if (statusData.status === 'completed') {
+          if (statusData.status === "completed") {
             clearInterval(statusCheck);
             setProcessingStatus(null);
-            setSuccessMessage('处理完成！正在跳转到项目页面...');
+            setSuccessMessage("处理完成！正在跳转到项目页面...");
 
             // 添加延迟，给用户看到成功消息的时间
             setTimeout(() => {
@@ -108,25 +116,24 @@ export function ProcessForm() {
             }, 1500);
 
             return;
-          } else if (statusData.status === 'failed') {
+          }
+          if (statusData.status === "failed") {
             clearInterval(statusCheck);
             setProcessingStatus(null);
-            setError('处理失败，请重试。');
+            setError("处理失败，请重试。");
             setProcessing(false);
             return;
           }
 
           // 更新处理状态
-          setProcessingStatus(statusData.message || '正在处理文件...');
-
+          setProcessingStatus(statusData.message || "正在处理文件...");
         } catch (err) {
-          console.error('获取处理状态时出错:', err);
+          console.error("获取处理状态时出错:", err);
         }
       }, 2000); // 每2秒检查一次状态
-
     } catch (err) {
-      console.error('处理请求出错:', err);
-      setError('无法处理文件，请重试。');
+      console.error("处理请求出错:", err);
+      setError("无法处理文件，请重试。");
       setProcessingStatus(null);
       setProcessing(false);
     }
@@ -217,7 +224,7 @@ export function ProcessForm() {
           {processing ? (
             <div className="flex items-center gap-2">
               <Loader2 className="h-4 w-4 animate-spin" />
-              <span>{processingStatus || '正在处理...'}</span>
+              <span>{processingStatus || "正在处理..."}</span>
             </div>
           ) : (
             <div className="flex items-center gap-2">

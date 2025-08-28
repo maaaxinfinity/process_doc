@@ -1,6 +1,6 @@
-import { Suspense } from 'react';
-import { ProcessForm } from './components/process-form';
-import { FileText, Sparkles } from 'lucide-react';
+import { FileText, Sparkles } from "lucide-react";
+import { Suspense } from "react";
+import { ProcessForm } from "./components/process-form";
 
 export default function ProcessPage() {
   return (
@@ -33,14 +33,18 @@ export default function ProcessPage() {
         <div className="absolute inset-0 bg-gradient-to-tr from-primary/5 via-primary/10 to-background -z-10 rounded-2xl blur-xl opacity-80" />
 
         <div className="glassmorphism rounded-xl p-8 shadow-sm">
-          <Suspense fallback={
-            <div className="flex items-center justify-center py-16">
-              <div className="flex flex-col items-center gap-3">
-                <div className="h-10 w-10 animate-spin rounded-full border-4 border-primary/20 border-t-primary"></div>
-                <p className="text-sm text-muted-foreground mt-3">加载处理表单中...</p>
+          <Suspense
+            fallback={
+              <div className="flex items-center justify-center py-16">
+                <div className="flex flex-col items-center gap-3">
+                  <div className="h-10 w-10 animate-spin rounded-full border-4 border-primary/20 border-t-primary" />
+                  <p className="text-sm text-muted-foreground mt-3">
+                    加载处理表单中...
+                  </p>
+                </div>
               </div>
-            </div>
-          }>
+            }
+          >
             <ProcessForm />
           </Suspense>
         </div>

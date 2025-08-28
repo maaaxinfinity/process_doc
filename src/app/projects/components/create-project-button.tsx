@@ -1,10 +1,6 @@
 "use client";
 
-import { useState } from 'react';
-import { useRouter } from 'next/navigation';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { Textarea } from '@/components/ui/textarea';
+import { Button } from "@/components/ui/button";
 import {
   Dialog,
   DialogContent,
@@ -12,16 +8,20 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
-  DialogTrigger
-} from '@/components/ui/dialog';
-import { Plus, Folder, FolderPlus, FileText, Loader2 } from 'lucide-react';
+  DialogTrigger,
+} from "@/components/ui/dialog";
+import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
+import { FileText, Folder, FolderPlus, Loader2, Plus } from "lucide-react";
+import { useRouter } from "next/navigation";
+import { useState } from "react";
 
 export function CreateProjectButton() {
   const router = useRouter();
   const [open, setOpen] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
-  const [name, setName] = useState('');
-  const [description, setDescription] = useState('');
+  const [name, setName] = useState("");
+  const [description, setDescription] = useState("");
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -30,10 +30,10 @@ export function CreateProjectButton() {
     setIsLoading(true);
 
     try {
-      const response = await fetch('/api/projects', {
-        method: 'POST',
+      const response = await fetch("/api/projects", {
+        method: "POST",
         headers: {
-          'Content-Type': 'application/json',
+          "Content-Type": "application/json",
         },
         body: JSON.stringify({
           name,
@@ -42,14 +42,14 @@ export function CreateProjectButton() {
       });
 
       if (!response.ok) {
-        throw new Error('创建项目失败');
+        throw new Error("创建项目失败");
       }
 
       const data = await response.json();
 
       // 重置表单并关闭对话框
-      setName('');
-      setDescription('');
+      setName("");
+      setDescription("");
       setOpen(false);
 
       // 刷新项目列表
@@ -60,8 +60,8 @@ export function CreateProjectButton() {
         router.push(`/projects/${data.id}`);
       }, 500);
     } catch (error) {
-      console.error('创建项目出错:', error);
-      alert('创建项目失败，请重试。');
+      console.error("创建项目出错:", error);
+      alert("创建项目失败，请重试。");
     } finally {
       setIsLoading(false);
     }
@@ -94,7 +94,9 @@ export function CreateProjectButton() {
             <div className="space-y-2">
               <div className="flex items-center gap-2">
                 <Folder className="h-4 w-4 text-primary" />
-                <label htmlFor="name" className="text-sm font-medium">项目名称</label>
+                <label htmlFor="name" className="text-sm font-medium">
+                  项目名称
+                </label>
               </div>
               <Input
                 id="name"
@@ -108,7 +110,9 @@ export function CreateProjectButton() {
             <div className="space-y-2">
               <div className="flex items-center gap-2">
                 <FileText className="h-4 w-4 text-primary" />
-                <label htmlFor="description" className="text-sm font-medium">描述 (可选)</label>
+                <label htmlFor="description" className="text-sm font-medium">
+                  描述 (可选)
+                </label>
               </div>
               <Textarea
                 id="description"

@@ -1,19 +1,10 @@
 import type { Metadata } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
+import { GeistSans } from "geist/font/sans";
+import { GeistMono } from "geist/font/mono";
 import "./globals.css";
-import ClientBody from "./ClientBody";
+import { SiteHeader } from "@/components/side-header";
 import Script from "next/script";
-import { SiteHeader } from '@/components/side-header';
-
-const geistSans = Geist({
-  variable: "--font-geist-sans",
-  subsets: ["latin"],
-});
-
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
-  subsets: ["latin"],
-});
+import ClientBody from "./ClientBody";
 
 export const metadata: Metadata = {
   title: "文档处理平台 - 高效管理您的文档",
@@ -26,10 +17,15 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="zh-CN" className={`${geistSans.variable} ${geistMono.variable}`}>
-      <head>
-      </head>
-      <body suppressHydrationWarning className="antialiased min-h-screen bg-background font-sans">
+    <html
+      lang="zh-CN"
+      className={`${GeistSans.variable} ${GeistMono.variable}`}
+    >
+      <head />
+      <body
+        suppressHydrationWarning
+        className="antialiased min-h-screen bg-background font-sans"
+      >
         <ClientBody>
           <div className="relative flex min-h-screen flex-col">
             <SiteHeader />

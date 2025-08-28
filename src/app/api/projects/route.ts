@@ -1,19 +1,19 @@
-import { NextRequest, NextResponse } from 'next/server';
-import { prisma } from '@/lib/db';
+import { prisma } from "@/lib/db";
+import { type NextRequest, NextResponse } from "next/server";
 
 // Get all projects
 export async function GET() {
   try {
     const projects = await prisma.project.findMany({
-      orderBy: { createdAt: 'desc' },
+      orderBy: { createdAt: "desc" },
     });
 
     return NextResponse.json(projects);
   } catch (error) {
-    console.error('Error fetching projects:', error);
+    console.error("Error fetching projects:", error);
     return NextResponse.json(
-      { error: 'Failed to fetch projects' },
-      { status: 500 }
+      { error: "获取项目失败" },
+      { status: 500 },
     );
   }
 }
@@ -25,8 +25,8 @@ export async function POST(req: NextRequest) {
 
     if (!name) {
       return NextResponse.json(
-        { error: 'Project name is required' },
-        { status: 400 }
+        { error: "项目名称是必填项" },
+        { status: 400 },
       );
     }
 
@@ -39,10 +39,10 @@ export async function POST(req: NextRequest) {
 
     return NextResponse.json(project, { status: 201 });
   } catch (error) {
-    console.error('Error creating project:', error);
+    console.error("Error creating project:", error);
     return NextResponse.json(
-      { error: 'Failed to create project' },
-      { status: 500 }
+      { error: "创建项目失败" },
+      { status: 500 },
     );
   }
 }
